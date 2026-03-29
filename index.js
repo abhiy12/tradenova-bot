@@ -65,8 +65,78 @@ bot.onText(/\/signal/, (msg) => {
   bot.sendMessage(msg.chat.id, '📊 Enter Coin (BTC/USDT):');
 });
 
+// bot.on('message', async (msg) => {
+//   const chatId = msg.chat.id;
+
+//   if (!userState[chatId]) return;
+//   if (isProcessing[chatId]) return;
+
+//   isProcessing[chatId] = true;
+
+//   try {
+//     const s = userState[chatId];
+
+//     switch (s.step) {
+//       case 'coin':
+//         s.coin = msg.text.toUpperCase();
+//         s.price = await getPrice(s.coin);
+//         s.step = 'type';
+//         return bot.sendMessage(
+//           chatId,
+//           `💰 Price: ${s.price}\nBUY or SELL?`,
+//         );
+
+//       case 'type':
+//         s.type = msg.text.toUpperCase();
+//         s.step = 'entry';
+//         return bot.sendMessage(chatId, '💰 Entry:');
+
+//       case 'entry':
+//         s.entry = msg.text;
+//         s.step = 'sl';
+//         return bot.sendMessage(chatId, '🛑 Stop Loss:');
+
+//       case 'sl':
+//         s.sl = msg.text;
+//         s.step = 'targets';
+//         return bot.sendMessage(
+//           chatId,
+//           '🎯 Targets (comma separated):',
+//         );
+
+//       case 'targets':
+//         s.targets = msg.text.split(',').map((t) => t.trim());
+//         s.step = 'chart';
+//         return bot.sendMessage(chatId, '📊 Chart link:');
+
+//       case 'chart':
+//         s.chart = msg.text;
+//         s.step = 'confirm';
+//         return bot.sendMessage(
+//           chatId,
+//           formatFull(s) + "\n\nType 'confirm'",
+//         );
+
+//       case 'confirm':
+//         if (msg.text.toLowerCase() === 'confirm') {
+//           await postSignal(s);
+//           bot.sendMessage(chatId, '🚀 Signal Posted!');
+//         }
+//         userState[chatId] = { step: 'coin' };
+//         return bot.sendMessage(chatId, 'Next signal:');
+//     }
+//   } catch (err) {
+//     bot.sendMessage(chatId, '❌ Error: ' + err.message);
+//   } finally {
+//     isProcessing[chatId] = false;
+//   }
+// });
+
 bot.on('message', async (msg) => {
   const chatId = msg.chat.id;
+
+  // ✅ Ignore non-text (important fix)
+  if (!msg.text) return;
 
   if (!userState[chatId]) return;
   if (isProcessing[chatId]) return;
@@ -81,10 +151,7 @@ bot.on('message', async (msg) => {
         s.coin = msg.text.toUpperCase();
         s.price = await getPrice(s.coin);
         s.step = 'type';
-        return bot.sendMessage(
-          chatId,
-          `💰 Price: ${s.price}\nBUY or SELL?`,
-        );
+        return bot.sendMessage(chatId, `💰 Price: ${s.price}\nBUY or SELL?`);
 
       case 'type':
         s.type = msg.text.toUpperCase();
@@ -99,10 +166,7 @@ bot.on('message', async (msg) => {
       case 'sl':
         s.sl = msg.text;
         s.step = 'targets';
-        return bot.sendMessage(
-          chatId,
-          '🎯 Targets (comma separated):',
-        );
+        return bot.sendMessage(chatId, '🎯 Targets (comma separated):');
 
       case 'targets':
         s.targets = msg.text.split(',').map((t) => t.trim());
@@ -112,10 +176,7 @@ bot.on('message', async (msg) => {
       case 'chart':
         s.chart = msg.text;
         s.step = 'confirm';
-        return bot.sendMessage(
-          chatId,
-          formatFull(s) + "\n\nType 'confirm'",
-        );
+        return bot.sendMessage(chatId, formatFull(s) + "\n\nType 'confirm'");
 
       case 'confirm':
         if (msg.text.toLowerCase() === 'confirm') {
