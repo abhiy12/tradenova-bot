@@ -212,9 +212,21 @@ async function postSignal(d) {
 }
 
 // ===== PAYMENT (SCREENSHOT) =====
-bot.on('photo', async (msg) => {
-  await bot.forwardMessage(ADMIN_ID, msg.chat.id, msg.message_id);
-  bot.sendMessage(msg.chat.id, '⏳ Waiting for approval...');
+bot.on("photo", async (msg) => {
+  try {
+    const userId = msg.from.id;
+
+    // forward screenshot
+    await bot.forwardMessage(ADMIN_ID, msg.chat.id, msg.message_id);
+
+    // send user id
+    await bot.sendMessage(ADMIN_ID, `👤 User ID: ${userId}`);
+
+    // reply to user
+    await bot.sendMessage(msg.chat.id, "⏳ Waiting for approval...");
+  } catch (err) {
+    console.log("ERROR:", err.message);
+  }
 });
 
 // ===== APPROVE USER =====
