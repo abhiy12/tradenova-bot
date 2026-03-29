@@ -137,13 +137,18 @@ function formatFree(d) {
   return `
 🚀 ${d.coin} ${d.type} SIGNAL
 
-💲 Price: ${d.price}
+💲 Live Price: ${d.price}
 
-🔒 Entry Hidden
-🔒 SL Hidden
-🔒 Targets Hidden
+📊 Market Trend: ${d.type === "BUY" ? "Bullish 🟢" : "Bearish 🔴"}
 
-👉 Subscribe to unlock
+🎯 Target 1: ${d.targets[0] || "----"}
+🔒 Remaining Targets Locked
+
+🛑 SL: Hidden
+
+⚡ Confidence: HIGH
+
+👉 Subscribe to unlock full signal
 `;
 }
 
